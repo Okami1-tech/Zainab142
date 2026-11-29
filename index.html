@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05040c">
+<title>You Are My Heartbeat</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #05040c;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 25px;
+  text-align: center;
+}
+
+#opening {
+  transition: opacity 2s ease, transform 2s ease;
+}
+
+#messagePage {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 2.2s ease;
+  overflow-y: auto;
+  justify-content: flex-start;
+  padding-top: 12vh;
+  padding-bottom: 60px;
+}
+
+#messagePage.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+#opening.fade {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+.small-label {
+  color: #c4a2ff;
+  letter-spacing: 5px;
+  font-size: 10px;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+  opacity: 0.8;
+}
+
+#heartbeat {
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #f6a9df;
+  margin-top: 28px;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+#heartbeat.show {
+  opacity: 0.8;
+}
+
+#heartCount {
+  color: #fff;
+  margin-left: 7px;
+}
+
+#intro {
+  font-size: clamp(17px, 4vw, 22px);
+  color: #f5d9ed;
+  letter-spacing: 1px;
+  line-height: 1.8;
+  max-width: 360px;
+  opacity: 0;
+  transition: opacity 1.8s;
+  margin-top: 26px;
+}
+
+#intro.show {
+  opacity: 1;
+}
+
+.message-container {
+  max-width: 510px;
+  width: 100%;
+  padding: 20px 10px;
+}
+
+.page-label {
+  color: #c9a5ff;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+  margin-bottom: 30px;
+}
+
+.title {
+  color: #ffb7df;
+  font-size: clamp(34px, 9vw, 57px);
+  font-weight: normal;
+  line-height: 1.2;
+  margin-bottom: 22px;
+  text-shadow: 0 0 28px rgba(255, 121, 196, 0.3);
+}
+
+.subtitle {
+  color: #d6b8ed;
+  font-size: 19px;
+  font-style: italic;
+  margin-bottom: 40px;
+}
+
+.paragraph {
+  color: #e7dfea;
+  font-size: clamp(17px, 4.5vw, 20px);
+  line-height: 2;
+  margin: 0 auto 27px;
+  max-width: 450px;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 1.4s ease, transform 1.4s ease;
+}
+
+.paragraph.reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.highlight {
+  color: #ffb5e1;
+}
+
+.hayati {
+  font-size: clamp(44px, 12vw, 70px);
+  color: #ffaddb;
+  text-shadow: 0 0 30px rgba(255, 105, 180, 0.3);
+  margin: 30px 0;
+  font-style: italic;
+  font-weight: normal;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.hayati.reveal {
+  opacity: 1;
+}
+
+.dua {
+  color: #d7c0ff;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 2;
+  margin-top: 40px;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.dua.reveal {
+  opacity: 1;
+}
+
+.signature {
+  color: #ffb8e2;
+  margin-top: 35px;
+  font-size: 18px;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.signature.reveal {
+  opacity: 1;
+}
+
+.replay {
+  background: transparent;
+  border: 1px solid rgba(210, 166, 255, 0.35);
+  color: #d9baff;
+  padding: 13px 24px;
+  border-radius: 30px;
+  margin-top: 40px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 2s, background 0.3s;
+}
+
+.replay.reveal {
+  opacity: 0.8;
+}
+
+.replay:hover {
+  background: rgba(185, 133, 255, 0.1);
+}
+
+@media (max-height: 700px) {
+  #messagePage {
+    padding-top: 30px;
+  }
+
+  .title {
+    margin-bottom: 15px;
+  }
+
+  .subtitle {
+    margin-bottom: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="sky"></canvas>
+
+<!-- PAGE ONE: THE HEARTBEAT -->
+<div class="screen" id="opening">
+
+  <div class="small-label">
+    Somewhere in this universe
+  </div>
+
+  <div id="heartbeat">
+    HEARTBEAT <span id="heartCount">0 / 7</span>
+  </div>
+
+  <div id="intro">
+    And every time it beats...<br>
+    it reminds me of you.
+  </div>
+
+</div>
+
+<!-- PAGE TWO: THE MEANING -->
+<div class="screen" id="messagePage">
+
+  <div class="message-container">
+
+    <div class="page-label">
+      AFTER SEVEN HEARTBEATS
+    </div>
+
+    <h1 class="title">
+      You are my heartbeat.
+    </h1>
+
+    <div class="subtitle">
+      My Hayati. My life.
+    </div>
+
+    <p class="paragraph" id="p1">
+      If you could see my heart the way I see it,
+      you would understand why I made all these stars
+      come together for you.
+    </p>
+
+    <p class="paragraph" id="p2">
+      Each one represents something I feel but
+      sometimes cannot explain with words.
+      And somehow, they all found their way
+      into the same shape.
+    </p>
+
+    <p class="paragraph" id="p3">
+      <span class="highlight">You.</span>
+      Because when I think about the person
+      my heart keeps choosing, when I think
+      about who makes my days softer and
+      my future more beautiful...
+      it is you.
+    </p>
+
+    <p class="paragraph" id="p4">
+      You are not just someone I love.
+      You are the calm I find after a long day,
+      the smile that finds me without warning,
+      the person whose happiness matters
+      deeply to me.
+    </p>
+
+    <p class="paragraph" id="p5">
+      My strength and my weakness.
+      My favourite thought.
+      The person I want beside me through
+      the ordinary days, the difficult days,
+      and all the beautiful days Allah has
+      written for us.
+    </p>
+
+    <h2 class="hayati" id="hayati">
+      Hayati. 💗
+    </h2>
+
+    <p class="paragraph" id="p6">
+      That word means more to me than
+      I can explain.
+
+      <br><br>
+
+      Because you are not just in my heart,
+      Sarauniya ta...
+
+      <br><br>
+
+      <span class="highlight">
+        You have become part of its rhythm.
+      </span>
+    </p>
+
+    <p class="paragraph" id="p7">
+      And if Allah blesses us with the life
+      we keep making dua for, I want you
+      to know that I will never take the
+      blessing of having you beside me lightly.
+    </p>
+
+    <div class="dua" id="dua">
+      Ya Allah, protect her heart, bless her life,
+      fill her days with happiness and barakah,
+      and if we are written for one another,
+      unite us in a beautiful halal Nikkah.
+      Let me love her in a way that pleases You.
+      Ameen. 🤲
+    </div>
+
+    <div class="signature" id="signature">
+      From my heart, forever making dua for you. 💗
+    </div>
+
+    <button class="replay" id="replay">
+      WATCH MY HEART AGAIN ✦
+    </button>
+
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+
+const opening = document.getElementById("opening");
+const messagePage = document.getElementById("messagePage");
+const heartbeat = document.getElementById("heartbeat");
+const heartCount = document.getElementById("heartCount");
+const intro = document.getElementById("intro");
+
+let W, H, DPR;
+let stars = [];
+let formation = 0;
+let currentPulse = 0;
+let pulseStart = 0;
+let pageFinished = false;
+let animationStart = performance.now();
+
+const STAR_COUNT = 2400;
+const FORMATION_TIME = 4500;
+const PULSE_INTERVAL = 1250;
+const PULSE_DURATION = 550;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  createStars();
+}
+
+window.addEventListener("resize", resize);
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function heartPoint(t) {
+  const x = 16 * Math.pow(Math.sin(t), 3);
+
+  const y =
+    13 * Math.cos(t)
+    - 5 * Math.cos(2 * t)
+    - 2 * Math.cos(3 * t)
+    - Math.cos(4 * t);
+
+  return { x, y };
+}
+
+function createStars() {
+  stars = [];
+
+  const scale = Math.min(W, H) / 39;
+  const cx = W / 2;
+  const cy = H / 2 - Math.min(H * 0.04, 25);
+
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const t = random(0, Math.PI * 2);
+    const point = heartPoint(t);
+
+    const spread = random(0.15, 1.0);
+
+    const targetX = cx + point.x * scale * spread;
+    const targetY = cy - point.y * scale * spread;
+
+    stars.push({
+      x: random(0, W),
+      y: random(0, H),
+
+      startX: random(0, W),
+      startY: random(0, H),
+
+      targetX,
+      targetY,
+
+      size: random(0.35, 1.7),
+      brightness: random(0.25, 1),
+      phase: random(0, Math.PI * 2),
+
+      color: Math.random() > 0.7
+        ? "255,177,224"
+        : Math.random() > 0.5
+          ? "199,167,255"
+          : "255,255,255"
+    });
+  }
+}
+
+function ease(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function draw(now) {
+  ctx.clearRect(0, 0, W, H);
+
+  const elapsed = now - animationStart;
+
+  formation = Math.min(1, elapsed / FORMATION_TIME);
+  const forming = ease(formation);
+
+  let pulse = 0;
+
+  if (formation >= 1 && currentPulse < 7 && !pageFinished) {
+    const pulseElapsed = now - pulseStart;
+
+    if (pulseElapsed >= PULSE_INTERVAL) {
+      currentPulse++;
+      pulseStart = now;
+      heartCount.textContent = currentPulse + " / 7";
+
+      if (currentPulse === 1) {
+        heartbeat.classList.add("show");
+      }
+
+      if (currentPulse === 7) {
+        setTimeout(showMessagePage, 1600);
+      }
+    }
+
+    const phase = (now - pulseStart) / PULSE_DURATION;
+
+    if (phase >= 0 && phase <= 1) {
+      pulse = Math.sin(phase * Math.PI);
+    }
+  }
+
+  // Subtle background stars
+  for (const star of stars) {
+    const drift = Math.sin(now * 0.0003 + star.phase) * 5;
+
+    const x = star.startX +
+      (star.targetX - star.startX) * forming;
+
+    const y = star.startY +
+      (star.targetY - star.startY) * forming;
+
+    // Heart contracts then expands during each beat
+    const beatScale = 1 + pulse * 0.13;
+
+    const finalX = W / 2 + (x - W / 2) * beatScale;
+    const finalY = H / 2 + (y - H / 2) * beatScale;
+
+    star.x = finalX;
+    star.y = finalY + drift * (1 - forming);
+
+    const twinkle =
+      0.5 + 0.5 * Math.sin(now * 0.002 + star.phase);
+
+    const alpha =
+      (0.15 + twinkle * 0.75) *
+      star.brightness *
+      forming;
+
+    const glow = star.size * (1 + pulse * 1.8);
+
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, glow, 0, Math.PI * 2);
+
+    ctx.fillStyle = `rgba(${star.color}, ${alpha})`;
+
+    if (pulse > 0.2) {
+      ctx.shadowBlur = 8 + pulse * 15;
+      ctx.shadowColor = `rgba(255,150,220,${pulse})`;
+    } else {
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // A soft central glow when the heart is formed
+  if (formation >= 1 && !pageFinished) {
+    const glow = ctx.createRadialGradient(
+      W / 2, H / 2, 0,
+      W / 2, H / 2, Math.min(W, H) * 0.35
+    );
+
+    glow.addColorStop(0, `rgba(255,100,180,${pulse * 0.07})`);
+    glow.addColorStop(1, "rgba(255,100,180,0)");
+
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Intro text appears once the heart forms
+  if (formation >= 1 && currentPulse >= 3) {
+    intro.classList.add("show");
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function showMessagePage() {
+  if (pageFinished) return;
+  pageFinished = true;
+
+  opening.classList.add("fade");
+
+  setTimeout(() => {
+    opening.style.display = "none";
+    messagePage.classList.add("visible");
+
+    // Slowly reveal the message
+    const elements = [
+      "p1", "p2", "p3", "p4", "p5",
+      "hayati", "p6", "p7", "dua", "signature", "replay"
+    ];
+
+    elements.forEach((id, index) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("reveal");
+      }, 1500 + index * 2400);
+    });
+
+  }, 2000);
+}
+
+function restart() {
+  pageFinished = false;
+  currentPulse = 0;
+  formation = 0;
+  animationStart = performance.now();
+  pulseStart = animationStart + FORMATION_TIME;
+
+  heartbeat.classList.remove("show");
+  intro.classList.remove("show");
+  heartCount.textContent = "0 / 7";
+
+  opening.style.display = "flex";
+  opening.classList.remove("fade");
+
+  messagePage.classList.remove("visible");
+  messagePage.scrollTop = 0;
+
+  document.querySelectorAll(".reveal").forEach(el => {
+    el.classList.remove("reveal");
+  });
+
+  resize();
+}
+
+document.getElementById("replay").addEventListener("click", restart);
+
+resize();
+pulseStart = animationStart + FORMATION_TIME;
+
+requestAnimationFrame(draw);
+</script>
+
+</body>
+</html>
